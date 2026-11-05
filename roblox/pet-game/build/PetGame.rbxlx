@@ -1,0 +1,946 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<Meta name="ExplicitAutoJoints">true</Meta>
+<Item class="ReplicatedStorage" referent="RBX23">
+<Properties>
+<string name="Name">ReplicatedStorage</string>
+</Properties>
+<Item class="ModuleScript" referent="RBX1">
+<Properties>
+<string name="Name">Config</string>
+<ProtectedString name="Source"><![CDATA[local Config = {}
+
+Config.Rarities = {
+	Common    = { Color = Color3.fromRGB(180, 180, 180), Power = 1 },
+	Rare      = { Color = Color3.fromRGB(80, 160, 255),  Power = 2 },
+	Epic      = { Color = Color3.fromRGB(170, 80, 255),  Power = 4 },
+	Legendary = { Color = Color3.fromRGB(255, 180, 0),   Power = 8 },
+	Mythic    = { Color = Color3.fromRGB(255, 60, 120),  Power = 20 },
+}
+
+Config.Eggs = {
+	Basic = {
+		Cost = 100,
+		Pets = {
+			{ Name = "Dog",     Rarity = "Common",    Chance = 30 },
+			{ Name = "Cat",     Rarity = "Common",    Chance = 25 },
+			{ Name = "Bunny",   Rarity = "Common",    Chance = 20 },
+			{ Name = "Fox",     Rarity = "Rare",      Chance = 10 },
+			{ Name = "Panda",   Rarity = "Rare",      Chance = 8 },
+			{ Name = "Dragon",  Rarity = "Epic",      Chance = 4 },
+			{ Name = "Unicorn", Rarity = "Legendary", Chance = 2.5 },
+			{ Name = "Phoenix", Rarity = "Mythic",    Chance = 0.5 },
+		},
+	},
+}
+
+Config.Shop = {
+	SecondSlot = { Cost = 500 },
+	Speed = { Cost = 250, MaxLevel = 3 },
+}
+
+Config.CoinValue = 5
+Config.MaxCoins = 40
+Config.CoinRespawn = 2
+Config.PetCollectRadius = 12
+Config.DoubleCoinsPassId = 0 -- paste your gamepass id here once you make it
+
+function Config.PetInfo(name)
+	for _, egg in pairs(Config.Eggs) do
+		for _, pet in ipairs(egg.Pets) do
+			if pet.Name == name then
+				return pet
+			end
+		end
+	end
+end
+
+function Config.PetPower(name)
+	local info = Config.PetInfo(name)
+	return info and Config.Rarities[info.Rarity].Power or 1
+end
+
+return Config
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="Folder" referent="RBX5">
+<Properties>
+<string name="Name">Remotes</string>
+</Properties>
+<Item class="RemoteEvent" referent="RBX2">
+<Properties>
+<string name="Name">HatchResult</string>
+</Properties>
+</Item>
+<Item class="RemoteFunction" referent="RBX3">
+<Properties>
+<string name="Name">Buy</string>
+</Properties>
+</Item>
+<Item class="RemoteEvent" referent="RBX4">
+<Properties>
+<string name="Name">Notify</string>
+</Properties>
+</Item>
+</Item>
+<Item class="Folder" referent="RBX22">
+<Properties>
+<string name="Name">Pets</string>
+</Properties>
+<Item class="Model" referent="RBX7">
+<Properties>
+<string name="Name">Dog</string>
+</Properties>
+<Item class="Part" referent="RBX6">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>2</Z></Vector3>
+<Color3uint8 name="Color3uint8">4291267660</Color3uint8>
+<token name="Material">272</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX9">
+<Properties>
+<string name="Name">Cat</string>
+</Properties>
+<Item class="Part" referent="RBX8">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>2</Z></Vector3>
+<Color3uint8 name="Color3uint8">4285756275</Color3uint8>
+<token name="Material">272</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX11">
+<Properties>
+<string name="Name">Bunny</string>
+</Properties>
+<Item class="Part" referent="RBX10">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>2</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294111986</Color3uint8>
+<token name="Material">272</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX13">
+<Properties>
+<string name="Name">Fox</string>
+</Properties>
+<Item class="Part" referent="RBX12">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2.2</X><Y>2.2</Y><Z>2.2</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294931226</Color3uint8>
+<token name="Material">272</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX15">
+<Properties>
+<string name="Name">Panda</string>
+</Properties>
+<Item class="Part" referent="RBX14">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2.4</X><Y>2.4</Y><Z>2.4</Z></Vector3>
+<Color3uint8 name="Color3uint8">4279900698</Color3uint8>
+<token name="Material">272</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX17">
+<Properties>
+<string name="Name">Dragon</string>
+</Properties>
+<Item class="Part" referent="RBX16">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2.6</X><Y>2.6</Y><Z>2.6</Z></Vector3>
+<Color3uint8 name="Color3uint8">4281584716</Color3uint8>
+<token name="Material">288</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX19">
+<Properties>
+<string name="Name">Unicorn</string>
+</Properties>
+<Item class="Part" referent="RBX18">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>2.8</X><Y>2.8</Y><Z>2.8</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294950898</Color3uint8>
+<token name="Material">288</token>
+</Properties>
+</Item>
+</Item>
+<Item class="Model" referent="RBX21">
+<Properties>
+<string name="Name">Phoenix</string>
+</Properties>
+<Item class="Part" referent="RBX20">
+<Properties>
+<string name="Name">Body</string>
+<token name="shape">0</token>
+<Vector3 name="size"><X>3</X><Y>3</Y><Z>3</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294914842</Color3uint8>
+<token name="Material">288</token>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+<Item class="ServerScriptService" referent="RBX29">
+<Properties>
+<string name="Name">ServerScriptService</string>
+</Properties>
+<Item class="ModuleScript" referent="RBX24">
+<Properties>
+<string name="Name">CoinService</string>
+<ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local Config = require(game.ReplicatedStorage.Config)
+
+local CoinService = {}
+local field = Workspace:WaitForChild("CoinField")
+local folder = Instance.new("Folder")
+folder.Name = "Coins"
+folder.Parent = Workspace
+
+local onCollect
+
+local function spawnCoin()
+	local size = field.Size
+	local pos = field.Position + Vector3.new(
+		(math.random() - 0.5) * size.X,
+		size.Y / 2 + 2,
+		(math.random() - 0.5) * size.Z
+	)
+	local coin = Instance.new("Part")
+	coin.Name = "Coin"
+	coin.Shape = Enum.PartType.Cylinder
+	coin.Size = Vector3.new(0.4, 2, 2)
+	coin.Color = Color3.fromRGB(255, 200, 0)
+	coin.Material = Enum.Material.Neon
+	coin.Anchored = true
+	coin.CanCollide = false
+	coin.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90))
+	coin.Touched:Connect(function(hit)
+		local player = Players:GetPlayerFromCharacter(hit.Parent)
+		if player and coin.Parent then
+			CoinService.Collect(player, coin)
+		end
+	end)
+	coin.Parent = folder
+end
+
+function CoinService.Collect(player, coin, multiplier)
+	if not coin.Parent then
+		return
+	end
+	coin:Destroy()
+	onCollect(player, Config.CoinValue * (multiplier or 1))
+end
+
+function CoinService.GetCoins()
+	return folder:GetChildren()
+end
+
+function CoinService.Start(callback)
+	onCollect = callback
+	task.spawn(function()
+		while true do
+			if #folder:GetChildren() < Config.MaxCoins then
+				spawnCoin()
+			end
+			task.wait(Config.CoinRespawn)
+		end
+	end)
+end
+
+return CoinService
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="ModuleScript" referent="RBX25">
+<Properties>
+<string name="Name">DataService</string>
+<ProtectedString name="Source"><![CDATA[local DataStoreService = game:GetService("DataStoreService")
+
+local store = DataStoreService:GetDataStore("PetGame_v1")
+local DataService = {}
+local cache = {}
+
+local DEFAULT = {
+	Coins = 0,
+	TotalCoins = 0,
+	Pets = {},
+	MaxEquipped = 1,
+	SpeedLevel = 0,
+	FreeEggs = 0,
+	LastDaily = 0,
+}
+
+local function deepCopy(t)
+	local c = {}
+	for k, v in pairs(t) do
+		c[k] = type(v) == "table" and deepCopy(v) or v
+	end
+	return c
+end
+
+local function retry(fn, tries)
+	for i = 1, tries do
+		local ok, result = pcall(fn)
+		if ok then
+			return true, result
+		end
+		warn("DataStore attempt " .. i .. " failed: " .. tostring(result))
+		task.wait(2 ^ i)
+	end
+	return false
+end
+
+function DataService.Load(player)
+	local key = "Player_" .. player.UserId
+	local ok, saved = retry(function()
+		return store:GetAsync(key)
+	end, 3)
+	if not ok then
+		player:Kick("Data failed to load, please rejoin.")
+		return nil
+	end
+	local data = deepCopy(DEFAULT)
+	if saved then
+		for k, v in pairs(saved) do
+			data[k] = v
+		end
+	end
+	cache[player] = data
+	return data
+end
+
+function DataService.Get(player)
+	return cache[player]
+end
+
+function DataService.Save(player)
+	local data = cache[player]
+	if not data then
+		return
+	end
+	local key = "Player_" .. player.UserId
+	retry(function()
+		store:SetAsync(key, data)
+	end, 3)
+end
+
+function DataService.Release(player)
+	DataService.Save(player)
+	cache[player] = nil
+end
+
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for player in pairs(cache) do
+			DataService.Save(player)
+		end
+	end
+end)
+
+game:BindToClose(function()
+	for player in pairs(cache) do
+		DataService.Save(player)
+	end
+end)
+
+return DataService
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="Script" referent="RBX26">
+<Properties>
+<string name="Name">Leaderboard</string>
+<ProtectedString name="Source"><![CDATA[local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local DataService = require(script.Parent.DataService)
+
+local ordered = DataStoreService:GetOrderedDataStore("TotalCoins_v1")
+local board = Workspace:WaitForChild("LeaderboardPart"):WaitForChild("SurfaceGui"):WaitForChild("List")
+
+while true do
+	for _, player in ipairs(Players:GetPlayers()) do
+		local data = DataService.Get(player)
+		if data then
+			pcall(function()
+				ordered:SetAsync(tostring(player.UserId), data.TotalCoins)
+			end)
+		end
+	end
+	local ok, pages = pcall(function()
+		return ordered:GetSortedAsync(false, 10)
+	end)
+	if ok then
+		local lines = {}
+		for i, entry in ipairs(pages:GetCurrentPage()) do
+			local name = "?"
+			pcall(function()
+				name = Players:GetNameFromUserIdAsync(tonumber(entry.key))
+			end)
+			table.insert(lines, i .. ". " .. name .. "  " .. entry.value)
+		end
+		board.Text = table.concat(lines, "\n")
+	end
+	task.wait(60)
+end
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="Script" referent="RBX27">
+<Properties>
+<string name="Name">Main</string>
+<ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local HttpService = game:GetService("HttpService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Config)
+local DataService = require(script.Parent.DataService)
+local CoinService = require(script.Parent.CoinService)
+local PetService = require(script.Parent.PetService)
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local HatchResult = Remotes.HatchResult
+local Buy = Remotes.Buy
+local Notify = Remotes.Notify
+
+local doubleCache = {}
+local hatching = {}
+
+local function hasDouble(player)
+	if Config.DoubleCoinsPassId == 0 then
+		return false
+	end
+	local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, Config.DoubleCoinsPassId)
+	return ok and owns
+end
+
+local function syncCoins(player, data)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		stats.Coins.Value = data.Coins
+	end
+end
+
+local function addCoins(player, amount)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	if doubleCache[player] then
+		amount *= 2
+	end
+	data.Coins += amount
+	data.TotalCoins += amount
+	syncCoins(player, data)
+end
+
+local function applySpeed(player, data)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = 16 + data.SpeedLevel * 4
+	end
+end
+
+local function rollPet(egg)
+	local total = 0
+	for _, pet in ipairs(egg.Pets) do
+		total += pet.Chance
+	end
+	local r = math.random() * total
+	for _, pet in ipairs(egg.Pets) do
+		r -= pet.Chance
+		if r <= 0 then
+			return pet
+		end
+	end
+	return egg.Pets[1]
+end
+
+local function hatch(player, eggName)
+	if hatching[player] then
+		return
+	end
+	local data = DataService.Get(player)
+	local egg = Config.Eggs[eggName]
+	if not data or not egg then
+		return
+	end
+	if data.FreeEggs > 0 then
+		data.FreeEggs -= 1
+	elseif data.Coins >= egg.Cost then
+		data.Coins -= egg.Cost
+		syncCoins(player, data)
+	else
+		Notify:FireClient(player, "Need " .. egg.Cost .. " coins")
+		return
+	end
+	hatching[player] = true
+	local pet = rollPet(egg)
+	table.insert(data.Pets, { Id = HttpService:GenerateGUID(false), Name = pet.Name })
+	HatchResult:FireClient(player, pet.Name, pet.Rarity)
+	PetService.Refresh(player, data)
+	task.delay(1.5, function()
+		hatching[player] = nil
+	end)
+end
+
+Buy.OnServerInvoke = function(player, item)
+	local data = DataService.Get(player)
+	if not data then
+		return false, "No data"
+	end
+	if item == "SecondSlot" then
+		if data.MaxEquipped >= 2 then
+			return false, "Already owned"
+		end
+		if data.Coins < Config.Shop.SecondSlot.Cost then
+			return false, "Not enough coins"
+		end
+		data.Coins -= Config.Shop.SecondSlot.Cost
+		data.MaxEquipped = 2
+		PetService.Refresh(player, data)
+	elseif item == "Speed" then
+		if data.SpeedLevel >= Config.Shop.Speed.MaxLevel then
+			return false, "Maxed out"
+		end
+		if data.Coins < Config.Shop.Speed.Cost then
+			return false, "Not enough coins"
+		end
+		data.Coins -= Config.Shop.Speed.Cost
+		data.SpeedLevel += 1
+		applySpeed(player, data)
+	else
+		return false, "Unknown item"
+	end
+	syncCoins(player, data)
+	return true
+end
+
+Players.PlayerAdded:Connect(function(player)
+	local data = DataService.Load(player)
+	if not data then
+		return
+	end
+
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Value = data.Coins
+	coins.Parent = stats
+	stats.Parent = player
+
+	if os.time() - data.LastDaily >= 86400 then
+		data.LastDaily = os.time()
+		data.FreeEggs += 1
+		task.delay(3, function()
+			Notify:FireClient(player, "Daily reward: 1 free egg! Go hatch it.")
+		end)
+	end
+
+	doubleCache[player] = hasDouble(player)
+
+	local function onCharacter()
+		task.wait(0.5)
+		applySpeed(player, data)
+		PetService.Refresh(player, data)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		onCharacter()
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	PetService.Clear(player)
+	doubleCache[player] = nil
+	hatching[player] = nil
+	DataService.Release(player)
+end)
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if purchased and passId == Config.DoubleCoinsPassId then
+		doubleCache[player] = true
+	end
+end)
+
+local eggStand = Workspace:WaitForChild("EggStand")
+local prompt = Instance.new("ProximityPrompt")
+prompt.ActionText = "Hatch (" .. Config.Eggs.Basic.Cost .. " coins)"
+prompt.ObjectText = "Basic Egg"
+prompt.HoldDuration = 0
+prompt.Parent = eggStand
+prompt.Triggered:Connect(function(player)
+	hatch(player, "Basic")
+end)
+
+CoinService.Start(addCoins)
+PetService.Start()
+]]></ProtectedString>
+</Properties>
+</Item>
+<Item class="ModuleScript" referent="RBX28">
+<Properties>
+<string name="Name">PetService</string>
+<ProtectedString name="Source"><![CDATA[local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Config = require(ReplicatedStorage.Config)
+local CoinService = require(script.Parent.CoinService)
+
+local PetService = {}
+local petModels = ReplicatedStorage:WaitForChild("Pets")
+local active = {}
+
+local petFolder = Instance.new("Folder")
+petFolder.Name = "ActivePets"
+petFolder.Parent = Workspace
+
+local OFFSETS = { Vector3.new(-4, 0, 3), Vector3.new(4, 0, 3) }
+
+local function attach(player, petName, index)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return nil
+	end
+	local template = petModels:FindFirstChild(petName)
+	if not template then
+		warn("Pet model missing: " .. petName)
+		return nil
+	end
+
+	local pet = template:Clone()
+	local primary = pet.PrimaryPart or pet:FindFirstChildWhichIsA("BasePart", true)
+	if not primary then
+		warn("Pet model has no parts: " .. petName)
+		pet:Destroy()
+		return nil
+	end
+	pet.PrimaryPart = primary
+	for _, part in ipairs(pet:GetDescendants()) do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+			part.Massless = true
+			part.Anchored = false
+		end
+	end
+	pet:SetAttribute("Power", Config.PetPower(petName))
+
+	local offset = OFFSETS[index] or Vector3.new(0, 0, 4)
+
+	local target = Instance.new("Attachment")
+	target.Name = "PetTarget" .. index
+	target.Position = offset
+	target.Parent = root
+
+	local source = Instance.new("Attachment")
+	source.Parent = primary
+
+	local ap = Instance.new("AlignPosition")
+	ap.Attachment0 = source
+	ap.Attachment1 = target
+	ap.MaxForce = 1e5
+	ap.Responsiveness = 20
+	ap.Parent = primary
+
+	local ao = Instance.new("AlignOrientation")
+	ao.Attachment0 = source
+	ao.Attachment1 = target
+	ao.Responsiveness = 20
+	ao.Parent = primary
+
+	pet:PivotTo(root.CFrame * CFrame.new(offset))
+	pet.Parent = petFolder
+	primary:SetNetworkOwner(player)
+	return pet
+end
+
+function PetService.Clear(player)
+	for _, pet in ipairs(active[player] or {}) do
+		pet:Destroy()
+	end
+	active[player] = nil
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		for _, child in ipairs(root:GetChildren()) do
+			if child.Name:match("^PetTarget") then
+				child:Destroy()
+			end
+		end
+	end
+end
+
+-- auto-equip the strongest pets up to MaxEquipped
+function PetService.Refresh(player, data)
+	PetService.Clear(player)
+	local owned = table.clone(data.Pets)
+	table.sort(owned, function(a, b)
+		return Config.PetPower(a.Name) > Config.PetPower(b.Name)
+	end)
+	active[player] = {}
+	for i = 1, math.min(data.MaxEquipped, #owned) do
+		local pet = attach(player, owned[i].Name, i)
+		if pet then
+			table.insert(active[player], pet)
+		end
+	end
+end
+
+-- pets pick up nearby coins
+function PetService.Start()
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			local coins = CoinService.GetCoins()
+			for player, pets in pairs(active) do
+				for _, pet in ipairs(pets) do
+					local primary = pet.PrimaryPart
+					if primary then
+						for _, coin in ipairs(coins) do
+							if coin.Parent and (coin.Position - primary.Position).Magnitude <= Config.PetCollectRadius then
+								CoinService.Collect(player, coin, pet:GetAttribute("Power"))
+								break
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+
+return PetService
+]]></ProtectedString>
+</Properties>
+</Item>
+</Item>
+<Item class="StarterPlayer" referent="RBX32">
+<Properties>
+<string name="Name">StarterPlayer</string>
+</Properties>
+<Item class="StarterPlayerScripts" referent="RBX31">
+<Properties>
+<string name="Name">StarterPlayerScripts</string>
+</Properties>
+<Item class="LocalScript" referent="RBX30">
+<Properties>
+<string name="Name">HUD</string>
+<ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local Config = require(ReplicatedStorage.Config)
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "HUD"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- hatch popup
+local hatchFrame = Instance.new("Frame")
+hatchFrame.Size = UDim2.fromScale(0.3, 0.2)
+hatchFrame.Position = UDim2.fromScale(0.35, 0.4)
+hatchFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+hatchFrame.Visible = false
+hatchFrame.Parent = gui
+Instance.new("UICorner", hatchFrame)
+
+local hatchLabel = Instance.new("TextLabel")
+hatchLabel.Size = UDim2.fromScale(1, 1)
+hatchLabel.BackgroundTransparency = 1
+hatchLabel.TextScaled = true
+hatchLabel.Font = Enum.Font.FredokaOne
+hatchLabel.TextColor3 = Color3.new(1, 1, 1)
+hatchLabel.Parent = hatchFrame
+
+Remotes.HatchResult.OnClientEvent:Connect(function(petName, rarity)
+	hatchFrame.Visible = true
+	hatchFrame.Size = UDim2.fromScale(0.3, 0.2)
+	hatchLabel.TextColor3 = Color3.new(1, 1, 1)
+	hatchLabel.Text = "Hatching..."
+	for i = 1, 8 do
+		hatchFrame.Rotation = (i % 2 == 0) and 5 or -5
+		task.wait(0.1)
+	end
+	hatchFrame.Rotation = 0
+	hatchLabel.Text = rarity:upper() .. "\n" .. petName
+	hatchLabel.TextColor3 = Config.Rarities[rarity].Color
+	hatchFrame.Size = UDim2.fromScale(0.1, 0.1)
+	TweenService:Create(hatchFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back), {
+		Size = UDim2.fromScale(0.3, 0.2),
+	}):Play()
+	task.wait(2)
+	hatchFrame.Visible = false
+end)
+
+-- toast
+local toast = Instance.new("TextLabel")
+toast.Size = UDim2.fromScale(0.4, 0.06)
+toast.Position = UDim2.fromScale(0.3, 0.1)
+toast.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+toast.TextColor3 = Color3.new(1, 1, 1)
+toast.TextScaled = true
+toast.Font = Enum.Font.FredokaOne
+toast.Visible = false
+toast.Parent = gui
+Instance.new("UICorner", toast)
+
+local function showToast(msg)
+	toast.Text = msg
+	toast.Visible = true
+	task.delay(3, function()
+		if toast.Text == msg then
+			toast.Visible = false
+		end
+	end)
+end
+
+Remotes.Notify.OnClientEvent:Connect(showToast)
+
+-- shop
+local shop = Instance.new("Frame")
+shop.Size = UDim2.fromScale(0.2, 0.25)
+shop.Position = UDim2.fromScale(0.01, 0.4)
+shop.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+shop.Parent = gui
+Instance.new("UICorner", shop)
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Parent = shop
+
+local function button(text, onClick)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromScale(0.9, 0.28)
+	b.Text = text
+	b.TextScaled = true
+	b.Font = Enum.Font.FredokaOne
+	b.BackgroundColor3 = Color3.fromRGB(60, 180, 90)
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Parent = shop
+	Instance.new("UICorner", b)
+	b.MouseButton1Click:Connect(onClick)
+end
+
+local function buy(item)
+	local ok, err = Remotes.Buy:InvokeServer(item)
+	showToast(ok and "Purchased!" or err)
+end
+
+button("2nd Pet Slot (" .. Config.Shop.SecondSlot.Cost .. ")", function()
+	buy("SecondSlot")
+end)
+button("Speed +1 (" .. Config.Shop.Speed.Cost .. ")", function()
+	buy("Speed")
+end)
+button("2x Coins Pass", function()
+	if Config.DoubleCoinsPassId ~= 0 then
+		MarketplaceService:PromptGamePassPurchase(player, Config.DoubleCoinsPassId)
+	end
+end)
+]]></ProtectedString>
+</Properties>
+</Item>
+</Item>
+</Item>
+<Item class="Workspace" referent="RBX40">
+<Properties>
+<string name="Name">Workspace</string>
+<bool name="FilteringEnabled">true</bool>
+</Properties>
+<Item class="Part" referent="RBX33">
+<Properties>
+<string name="Name">Baseplate</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>512</X><Y>16</Y><Z>512</Z></Vector3>
+<Color3uint8 name="Color3uint8">4284702307</Color3uint8>
+<token name="Material">1280</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>-8</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+</Properties>
+</Item>
+<Item class="SpawnLocation" referent="RBX34">
+<Properties>
+<string name="Name">SpawnLocation</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3>
+<Color3uint8 name="Color3uint8">4288256409</Color3uint8>
+<CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>-120</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX35">
+<Properties>
+<string name="Name">CoinField</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>200</X><Y>1</Y><Z>200</Z></Vector3>
+<Color3uint8 name="Color3uint8">4284065356</Color3uint8>
+<token name="Material">1280</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX36">
+<Properties>
+<string name="Name">EggStand</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>4</X><Y>6</Y><Z>4</Z></Vector3>
+<Color3uint8 name="Color3uint8">4294105497</Color3uint8>
+<token name="Material">272</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>4</Y><Z>-110</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+</Properties>
+</Item>
+<Item class="Part" referent="RBX39">
+<Properties>
+<string name="Name">LeaderboardPart</string>
+<bool name="Anchored">true</bool>
+<Vector3 name="size"><X>16</X><Y>10</Y><Z>1</Z></Vector3>
+<Color3uint8 name="Color3uint8">4280690222</Color3uint8>
+<token name="Material">272</token>
+<CoordinateFrame name="CFrame"><X>30</X><Y>6</Y><Z>-112</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+</Properties>
+<Item class="SurfaceGui" referent="RBX38">
+<Properties>
+<string name="Name">SurfaceGui</string>
+<token name="Face">5</token>
+</Properties>
+<Item class="TextLabel" referent="RBX37">
+<Properties>
+<string name="Name">List</string>
+<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
+<float name="BackgroundTransparency">1</float>
+<string name="Text">Top Coin Collectors</string>
+<bool name="TextScaled">true</bool>
+<Color3 name="TextColor3"><R>1</R><G>1</G><B>1</B></Color3>
+<token name="TextYAlignment">0</token>
+</Properties>
+</Item>
+</Item>
+</Item>
+</Item>
+</roblox>

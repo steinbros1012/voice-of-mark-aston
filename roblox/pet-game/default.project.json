@@ -1,0 +1,70 @@
+{
+  "name": "PetGame",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Config": { "$path": "src/shared/Config.lua" },
+      "Remotes": {
+        "$className": "Folder",
+        "HatchResult": { "$className": "RemoteEvent" },
+        "Buy": { "$className": "RemoteFunction" },
+        "Notify": { "$className": "RemoteEvent" }
+      },
+      "Pets": {
+        "$className": "Folder",
+        "Dog":     { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2,2,2], "Color": [0.78,0.55,0.30], "Material": "SmoothPlastic" } } },
+        "Cat":     { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2,2,2], "Color": [0.45,0.45,0.45], "Material": "SmoothPlastic" } } },
+        "Bunny":   { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2,2,2], "Color": [0.95,0.95,0.95], "Material": "SmoothPlastic" } } },
+        "Fox":     { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2.2,2.2,2.2], "Color": [1.00,0.45,0.10], "Material": "SmoothPlastic" } } },
+        "Panda":   { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2.4,2.4,2.4], "Color": [0.10,0.10,0.10], "Material": "SmoothPlastic" } } },
+        "Dragon":  { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2.6,2.6,2.6], "Color": [0.20,0.80,0.30], "Material": "Neon" } } },
+        "Unicorn": { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [2.8,2.8,2.8], "Color": [1.00,0.75,0.95], "Material": "Neon" } } },
+        "Phoenix": { "$className": "Model", "Body": { "$className": "Part", "$properties": { "Shape": "Ball", "Size": [3,3,3], "Color": [1.00,0.20,0.10], "Material": "Neon" } } }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$path": "src/server"
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "src/client"
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": { "FilteringEnabled": true },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [512,16,512], "Color": [0.39,0.37,0.39], "Material": "Grass", "CFrame": { "position": [0,-8,0], "orientation": [[1,0,0],[0,1,0],[0,0,1]] } }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": { "Anchored": true, "Size": [12,1,12], "Color": [0.6,0.6,0.6], "CFrame": { "position": [0,0.5,-120], "orientation": [[1,0,0],[0,1,0],[0,0,1]] } }
+      },
+      "CoinField": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [200,1,200], "Color": [0.35,0.65,0.30], "Material": "Grass", "CFrame": { "position": [0,0.5,0], "orientation": [[1,0,0],[0,1,0],[0,0,1]] } }
+      },
+      "EggStand": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [4,6,4], "Color": [0.95,0.85,0.60], "Material": "SmoothPlastic", "CFrame": { "position": [0,4,-110], "orientation": [[1,0,0],[0,1,0],[0,0,1]] } }
+      },
+      "LeaderboardPart": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [16,10,1], "Color": [0.15,0.15,0.18], "Material": "SmoothPlastic", "CFrame": { "position": [30,6,-112], "orientation": [[1,0,0],[0,1,0],[0,0,1]] } },
+        "SurfaceGui": {
+          "$className": "SurfaceGui",
+          "$properties": { "Face": "Front" },
+          "List": {
+            "$className": "TextLabel",
+            "$properties": { "Size": { "UDim2": [[1,0],[1,0]] }, "BackgroundTransparency": 1, "Text": "Top Coin Collectors", "TextScaled": true, "TextColor3": [1,1,1], "TextYAlignment": "Top" }
+          }
+        }
+      }
+    }
+  }
+}
