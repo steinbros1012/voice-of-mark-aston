@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Clock, Mail, Phone, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -68,6 +68,26 @@ export default function ContactPage() {
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  // Spam protection: a signed timestamp from the server, and a hidden field
+  // that only bots fill in.
+  const [formToken, setFormToken] = useState("");
+  const [website, setWebsite] = useState("");
+
+  async function fetchFormToken(): Promise<string> {
+    try {
+      const res = await fetch("/api/contact", { cache: "no-store" });
+      const data = (await res.json()) as { token?: string };
+      const token = data.token ?? "";
+      setFormToken(token);
+      return token;
+    } catch {
+      return "";
+    }
+  }
+
+  useEffect(() => {
+    fetchFormToken();
+  }, []);
 
   function handleChange(
     e: React.ChangeEvent<
@@ -84,10 +104,11 @@ export default function ContactPage() {
     setErrorMessage("");
 
     try {
+      const token = formToken || (await fetchFormToken());
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, website, token }),
       });
 
       if (!res.ok) {
@@ -292,6 +313,29 @@ export default function ContactPage() {
                       border: "1px solid var(--border)",
                     }}
                   >
+                    {/* Hidden from people; bots that fill every field get caught. */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        left: "-10000px",
+                        top: "auto",
+                        width: "1px",
+                        height: "1px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <label htmlFor="website">Website</label>
+                      <input
+                        type="text"
+                        id="website"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                      />
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
                         <label

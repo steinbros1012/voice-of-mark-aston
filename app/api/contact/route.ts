@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 // --- Rate limiting (in-memory, per IP, 5 requests per minute) ---
@@ -36,8 +37,96 @@ function sanitizeString(value: unknown, maxLength = 1000): string {
     .replace(/[<>]/g, "");
 }
 
+// Single-line fields: also drop line breaks so nothing spills into headers.
+function sanitizeLine(value: unknown, maxLength: number): string {
+  return sanitizeString(value, maxLength).replace(/[\r\n]+/g, " ");
+}
+
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// --- Spam protection ---
+// The contact page asks GET /api/contact for a signed timestamp when it loads
+// and sends it back with the form. Submissions without a valid token, sent
+// faster than a person could type, or with the hidden "website" field filled
+// in are treated as bots.
+const MIN_FILL_MS = 3_000;
+const MAX_TOKEN_AGE_MS = 24 * 60 * 60 * 1000;
+
+function tokenSecret(): string {
+  return (
+    process.env.CONTACT_FORM_SECRET ??
+    process.env.RESEND_API_KEY ??
+    "voma-contact-form"
+  );
+}
+
+function sign(timestamp: string): string {
+  return createHmac("sha256", tokenSecret())
+    .update(`contact-form:${timestamp}`)
+    .digest("hex");
+}
+
+function createToken(): string {
+  const timestamp = Date.now().toString();
+  return `${timestamp}.${sign(timestamp)}`;
+}
+
+// Returns the token's age in ms, or null if the token is missing or forged.
+function tokenAge(token: unknown): number | null {
+  if (typeof token !== "string") return null;
+  const [timestamp, signature] = token.split(".");
+  if (!timestamp || !signature || !/^\d{10,16}$/.test(timestamp)) return null;
+  const expected = Buffer.from(sign(timestamp), "hex");
+  const given = Buffer.from(signature, "hex");
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    return null;
+  }
+  return Date.now() - Number(timestamp);
+}
+
+// Patterns seen in the junk inquiries: a message with no words at all (just
+// digits), Gmail addresses padded with extra dots, or a pile of links.
+function spamReason(email: string, message: string): string | null {
+  if (!/[A-Za-z\u00C0-\u024F]/.test(message)) return "message has no words";
+  const [local, domain] = email.toLowerCase().split("@");
+  if (
+    (domain === "gmail.com" || domain === "googlemail.com") &&
+    (local.match(/\./g)?.length ?? 0) >= 3 &&
+    message.length < 40
+  ) {
+    return "dotted Gmail address with a very short message";
+  }
+  if ((message.match(/https?:\/\//gi)?.length ?? 0) > 3) {
+    return "too many links";
+  }
+  return null;
+}
+
+// Bots get the same answer as a real sender so they don't learn to adapt.
+function fakeSuccess() {
+  return NextResponse.json({ success: true }, { status: 200 });
+}
+
+// --- Token endpoint ---
+export async function GET(request: NextRequest) {
+  // Reading the request keeps this handler dynamic, so every visitor gets a
+  // fresh timestamp.
+  void request.headers.get("user-agent");
+  return NextResponse.json(
+    { token: createToken() },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 // --- Route handler ---
@@ -72,12 +161,36 @@ export async function POST(request: NextRequest) {
 
   const raw = body as Record<string, unknown>;
 
+  // Honeypot: a hidden field people never see. Anything in it means a bot.
+  if (typeof raw.website === "string" && raw.website.trim() !== "") {
+    console.warn("[contact/route] Dropped bot submission: honeypot filled", {
+      ip,
+    });
+    return fakeSuccess();
+  }
+
+  // Timing token from the page load.
+  const age = tokenAge(raw.token);
+  if (age === null || age > MAX_TOKEN_AGE_MS || age < -60_000) {
+    return NextResponse.json(
+      { error: "This form expired. Please refresh the page and try again." },
+      { status: 400 }
+    );
+  }
+  if (age < MIN_FILL_MS) {
+    console.warn("[contact/route] Dropped bot submission: sent too fast", {
+      ip,
+      ms: age,
+    });
+    return fakeSuccess();
+  }
+
   // Sanitize inputs
-  const name = sanitizeString(raw.name, 100);
-  const email = sanitizeString(raw.email, 200);
-  const phone = sanitizeString(raw.phone, 30);
-  const projectType = sanitizeString(raw.projectType, 100);
-  const budget = sanitizeString(raw.budget, 50);
+  const name = sanitizeLine(raw.name, 100);
+  const email = sanitizeLine(raw.email, 200);
+  const phone = sanitizeLine(raw.phone, 30);
+  const projectType = sanitizeLine(raw.projectType, 100);
+  const budget = sanitizeLine(raw.budget, 50);
   const message = sanitizeString(raw.message, 5000);
 
   // Validate required fields
@@ -101,6 +214,19 @@ export async function POST(request: NextRequest) {
       { error: "Message is required." },
       { status: 422 }
     );
+  }
+
+  const reason = spamReason(email, message);
+  if (reason) {
+    // Logged so a real inquiry caught by mistake can still be found in the
+    // Vercel logs.
+    console.warn(`[contact/route] Dropped likely spam: ${reason}`, {
+      ip,
+      name,
+      email,
+      message: message.slice(0, 200),
+    });
+    return fakeSuccess();
   }
 
   // Send email via Resend (https://resend.com) — set RESEND_API_KEY in Vercel.
@@ -144,6 +270,16 @@ ${message}
 Submitted from IP: ${ip}
 `.trim();
 
+  const h = {
+    name: escapeHtml(name),
+    email: escapeHtml(email),
+    phone: escapeHtml(phone || "Not provided"),
+    projectType: escapeHtml(projectType),
+    budget: escapeHtml(budget || "Not specified"),
+    message: escapeHtml(message),
+    ip: escapeHtml(ip),
+  };
+
   const htmlBody = `
 <!DOCTYPE html>
 <html>
@@ -155,20 +291,20 @@ Submitted from IP: ${ip}
   </div>
 
   <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px;">
-    <tr><td style="padding: 8px 0; color: #6B7280; width: 120px; vertical-align: top;">Name</td><td style="padding: 8px 0; font-weight: 600;">${name}</td></tr>
-    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Email</td><td style="padding: 8px 0;"><a href="mailto:${email}" style="color: #1A3A5C;">${email}</a></td></tr>
-    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Phone</td><td style="padding: 8px 0;">${phone || "Not provided"}</td></tr>
-    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Project Type</td><td style="padding: 8px 0;">${projectType}</td></tr>
-    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Budget</td><td style="padding: 8px 0;">${budget || "Not specified"}</td></tr>
+    <tr><td style="padding: 8px 0; color: #6B7280; width: 120px; vertical-align: top;">Name</td><td style="padding: 8px 0; font-weight: 600;">${h.name}</td></tr>
+    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Email</td><td style="padding: 8px 0;"><a href="mailto:${h.email}" style="color: #1A3A5C;">${h.email}</a></td></tr>
+    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Phone</td><td style="padding: 8px 0;">${h.phone}</td></tr>
+    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Project Type</td><td style="padding: 8px 0;">${h.projectType}</td></tr>
+    <tr><td style="padding: 8px 0; color: #6B7280; vertical-align: top;">Budget</td><td style="padding: 8px 0;">${h.budget}</td></tr>
   </table>
 
   <div style="border-top: 1px solid #E5E5E5; padding-top: 16px;">
     <p style="color: #6B7280; font-size: 12px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.1em;">Message</p>
-    <p style="font-size: 14px; line-height: 1.7; white-space: pre-wrap;">${message}</p>
+    <p style="font-size: 14px; line-height: 1.7; white-space: pre-wrap;">${h.message}</p>
   </div>
 
   <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #E5E5E5; font-size: 11px; color: #9CA3AF;">
-    Submitted from IP: ${ip}
+    Submitted from IP: ${h.ip}
   </div>
 </body>
 </html>
@@ -201,11 +337,12 @@ Submitted from IP: ${ip}
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Unknown error sending email.";
     console.error("[contact/route] Failed to send email:", err);
     return NextResponse.json(
-      { error: `Failed to send message: ${message}` },
+      {
+        error:
+          "Sorry, your message couldn't be sent. Please try again in a few minutes.",
+      },
       { status: 500 }
     );
   }
